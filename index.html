@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hestia - Student Profile & Roommate Finder</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --forest-green: #0B4B38;
+            --bright-yellow: #E6FF55;
+            --off-white: #FEFBF5;
+            --shadow: rgba(11, 75, 56, 0.1);
+            --border: rgba(11, 75, 56, 0.2);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(ellipse at top, rgba(11, 75, 56, 0.05) 0%, transparent 50%), 
+                        linear-gradient(135deg, var(--off-white) 0%, #f5f7fa 50%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: var(--forest-green);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--forest-green) 0%, rgba(11, 75, 56, 0.95) 100%);
+            backdrop-filter: blur(20px);
+            color: var(--off-white);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 8px 32px rgba(11, 75, 56, 0.3);
+            border-bottom: 1px solid rgba(230, 255, 85, 0.2);
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--bright-yellow);
+            text-shadow: 0 0 20px rgba(230, 255, 85, 0.5);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--off-white);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            padding: 8px 16px;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            color: var(--bright-yellow);
+            box-shadow: 0 0 20px rgba(230, 255, 85, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--bright-yellow);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .mobile-menu-toggle:hover {
+            background: rgba(230, 255, 85, 0.1);
+            transform: scale(1.1);
+        }
+
+        .main-content {
+            margin-top: 2rem;
+        }
+
+        .page-section {
+            display: none !important;
+        }
+
+        .page-section.active {
+            display: block !important;
+        }
+
+        .section-card {
+            background: rgba(254, 251, 245, 0.8);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 2rem;
+            box-shadow: 
+                0 8px 32px rgba(11, 75, 56, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3),
+                0 0 0 1px rgba(230, 255, 85, 0.1);
+            border: 1px solid rgba(11, 75, 56, 0.1);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.320, 1);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .section-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 
+                0 20px 60px rgba(11, 75, 56, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.4),
+                0 0 0 1px rgba(230, 255, 85, 0.2);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--forest-green);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title i {
+            color: var(--bright-yellow);
+            background: linear-gradient(135deg, var(--forest-green) 0%, #1a6b4a 100%);
+            padding: 12px;
+            border-radius: 50%;
+            font-size: 1rem;
+            box-shadow: 
+                0 8px 25px rgba(11, 75, 56, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--forest-green) 0%, #1a6b4a 50%, #0d5a42 100%);
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--bright-yellow);
+            font-size: 3rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 0 0 4px rgba(230, 255, 85, 0.2),
+                0 0 0 8px rgba(11, 75, 56, 0.1),
+                0 20px 40px rgba(11, 75, 56, 0.2);
+        }
+
+        .avatar-upload {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--bright-yellow);
+            color: var(--forest-green);
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .avatar-upload:hover {
+            transform: scale(1.1);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--forest-green);
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid transparent;
+            background: linear-gradient(var(--off-white), var(--off-white)) padding-box,
+                        linear-gradient(135deg, rgba(230, 255, 85, 0.3), rgba(11, 75, 56, 0.2)) border-box;
+            border-radius: 15px;
+            font-size: 1rem;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.320, 1);
+            backdrop-filter: blur(10px);
+            color: var(--forest-green);
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            transform: translateY(-2px);
+            box-shadow: 
+                0 10px 30px rgba(11, 75, 56, 0.1),
+                0 0 0 1px var(--bright-yellow),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.320, 1);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--forest-green) 0%, #1a6b4a 50%, #0d5a42 100%);
+            color: var(--off-white);
+            box-shadow: 
+                0 8px 25px rgba(11, 75, 56, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 
+                0 15px 40px rgba(11, 75, 56, 0.4),
+                0 0 20px rgba(230, 255, 85, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--bright-yellow) 0%, #d4e84a 100%);
+            color: var(--forest-green);
+            box-shadow: 
+                0 8px 25px rgba(230, 255, 85, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 
+                0 15px 40px rgba(230, 255, 85, 0.4),
+                0 0 20px rgba(11, 75, 56, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        }
+
+        .tab-navigation {
+            display: flex;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .tab-btn {
+            padding: 1rem 2rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--forest-green);
+            font-weight: 600;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.320, 1);
+            border-bottom: 3px solid transparent;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .tab-btn.active {
+            color: var(--forest-green);
+            background: rgba(230, 255, 85, 0.1);
+            border-bottom-color: var(--bright-yellow);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(230, 255, 85, 0.2);
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(230, 255, 85, 0.05);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 10px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .checkbox-item:hover {
+            border-color: var(--forest-green);
+            background: rgba(230, 255, 85, 0.1);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--forest-green);
+        }
+
+        .roommate-card {
+            background: rgba(254, 251, 245, 0.9);
+            backdrop-filter: blur(15px);
+            border: 2px solid transparent;
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.320, 1);
+            cursor: pointer;
+        }
+
+        .roommate-card:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 
+                0 20px 60px rgba(11, 75, 56, 0.15),
+                0 0 30px rgba(230, 255, 85, 0.2);
+        }
+
+        .roommate-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .roommate-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--forest-green), #1a6b4a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--bright-yellow);
+            font-size: 1.5rem;
+        }
+
+        .roommate-info h3 {
+            color: var(--forest-green);
+            margin-bottom: 0.25rem;
+        }
+
+        .roommate-info p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .match-percentage {
+            background: linear-gradient(135deg, var(--bright-yellow) 0%, #d4e84a 100%);
+            color: var(--forest-green);
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-left: auto;
+            box-shadow: 
+                0 4px 15px rgba(230, 255, 85, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .roommate-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .tag {
+            background: rgba(11, 75, 56, 0.1);
+            color: var(--forest-green);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(230, 255, 85, 0.1);
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(11, 75, 56, 0.1);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--forest-green);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 30px;
+            background: linear-gradient(135deg, rgba(11, 75, 56, 0.95) 0%, rgba(26, 107, 74, 0.95) 100%);
+            backdrop-filter: blur(20px);
+            color: var(--off-white);
+            padding: 1.5rem 2rem;
+            border-radius: 20px;
+            box-shadow: 
+                0 20px 60px rgba(11, 75, 56, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                0 0 0 1px rgba(230, 255, 85, 0.3);
+            transform: translateX(120%);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.320, 1);
+            z-index: 1000;
+            border: 1px solid rgba(230, 255, 85, 0.2);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-radius: 50%;
+            border-top: 2px solid currentColor;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: linear-gradient(135deg, rgba(11, 75, 56, 0.98) 0%, rgba(26, 107, 74, 0.98) 100%);
+                backdrop-filter: blur(20px);
+                flex-direction: column;
+                padding: 1rem;
+                border-radius: 0 0 20px 20px;
+                box-shadow: 0 10px 30px rgba(11, 75, 56, 0.3);
+            }
+
+            .nav-links.show {
+                display: flex;
+            }
+
+            .nav-links a {
+                padding: 1rem;
+                border-radius: 10px;
+                margin: 0.25rem 0;
+                text-align: center;
+            }
+
+            .section-card {
+                padding: 1.5rem;
+                margin-bottom: 1rem;
+            }
+
+            .profile-avatar {
+                width: 100px;
+                height: 100px;
+                font-size: 2.5rem;
+            }
+
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .tab-btn {
+                padding: 0.8rem 1rem;
+                font-size: 0.9rem;
+                flex: 1;
+            }
+
+            .roommate-card {
+                padding: 1.25rem;
+            }
+
+            .notification {
+                right: 10px;
+                left: 10px;
+                top: 90px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">
+                <i class="fas fa-home"></i> Hestia
+            </div>
+            <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-links" id="nav-links">
+                <li><a onclick="showPage('find-hostels')"><i class="fas fa-search"></i> Find Hostels</a></li>
+                <li><a onclick="showPage('profile')"><i class="fas fa-user"></i> Profile</a></li>
+                <li><a onclick="showPage('roommates')"><i class="fas fa-users"></i> Roommates</a></li>
+                <li><a onclick="showPage('notifications')"><i class="fas fa-bell"></i> Notifications</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="main-content">
+            <!-- Find Hostels Page -->
+            <div id="find-hostels" class="page-section">
+                <div class="section-card">
+                    <h2 class="section-title">
+                        <i class="fas fa-search"></i>
+                        Find Hostels
+                    </h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Location</label>
+                        <select class="form-select" id="hostel-location">
+                            <option value="">Select Location</option>
+                            <option value="camp">On Campus</option>
+                            <option value="gate">School Gate Area</option>
+                            <option value="asero">Asero</option>
+                            <option value="camp-road">Camp Road</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Budget Range</label>
+                        <select class="form-select" id="hostel-budget">
+                            <option value="">Select Budget</option>
+                            <option value="20000-40000">₦20,000 - ₦40,000</option>
+                            <option value="40000-60000">₦40,000 - ₦60,000</option>
+                            <option value="60000-80000">₦60,000 - ₦80,000</option>
+                            <option value="80000+">₦80,000+</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="searchHostels()">
+                        <i class="fas fa-search"></i> Search Hostels
+                    </button>
+
+                    <div id="hostel-results" style="margin-top: 2rem;">
+                        <div class="roommate-card">
+                            <div class="roommate-header">
+                                <div class="roommate-avatar">
+                                    <i class="fas fa-building"></i>
+                                </div>
+                                <div class="roommate-info">
+                                    <h3>Green Valley Hostel</h3>
+                                    <p>School Gate Area • ₦45,000/month</p>
+                                </div>
+                                <div class="match-percentage">Available</div>
+                            </div>
+                            <div class="roommate-tags">
+                                <span class="tag">Wi-Fi</span>
+                                <span class="tag">Security</span>
+                                <span class="tag">24/7 Power</span>
+                            </div>
+                        </div>
+
+                        <div class="roommate-card">
+                            <div class="roommate-header">
+                                <div class="roommate-avatar">
+                                    <i class="fas fa-building"></i>
+                                </div>
+                                <div class="roommate-info">
+                                    <h3>Campus View Lodge</h3>
+                                    <p>Asero • ₦35,000/month</p>
+                                </div>
+                                <div class="match-percentage">2 Rooms Left</div>
+                            </div>
+                            <div class="roommate-tags">
+                                <span class="tag">Furnished</span>
+                                <span class="tag">Parking</span>
+                                <span class="tag">Kitchen</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Page -->
+            <div id="profile" class="page-section active">
+                <div class="section-card">
+                    <h2 class="section-title">
+                        <i class="fas fa-user-circle"></i>
+                        Student Profile
+                    </h2>
+
+                    <div class="tab-navigation">
+                        <button class="tab-btn active" onclick="switchTab('profile-info')">Profile Info</button>
+                        <button class="tab-btn" onclick="switchTab('preferences')">Preferences</button>
+                    </div>
+
+                    <div id="profile-info" class="tab-content active">
+                        <div class="profile-header">
+                            <div class="profile-avatar">
+                                <i class="fas fa-user"></i>
+                                <div class="avatar-upload" onclick="document.getElementById('avatar').click()">
+                                    <i class="fas fa-camera"></i>
+                                </div>
+                                <input type="file" id="avatar" style="display: none;" accept="image/*" onchange="handleAvatarUpload(event)">
+                            </div>
+                            <h3 id="student-name">Adam Adekanye</h3>
+                            <p>Physics, 200 Level</p>
+                        </div>
+
+                        <form id="profile-form">
+                            <div class="form-group">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-input" id="fullName" value="Adam Adekanye">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-input" id="email" value="adamadekanye941@gmail.com">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Phone Number</label>
+                                <input type="tel" class="form-input" id="phone" value="+234 906 952 2633">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Department</label>
+                                <select class="form-select" id="department">
+                                    <option value="">Select Department</option>
+                                    <option value="Physics" selected>Physics</option>
+                                    <option value="engineering">Engineering</option>
+                                    <option value="agriculture">Agriculture</option>
+                                    <option value="medicine">Medicine</option>
+                                    <option value="business">Business Administration</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Level</label>
+                                <select class="form-select" id="level">
+                                    <option value="">Select Level</option>
+                                    <option value="100">100 Level</option>
+                                    <option value="200" selected>200 Level</option>
+                                    <option value="300">300 Level</option>
+                                    <option value="400">400 Level</option>
+                                    <option value="500">500 Level</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Bio</label>
+                                <textarea class="form-input" id="bio" rows="4" placeholder="Tell us about yourself...">Friendly physics student looking for a clean and quiet roommate to share accommodation near campus.</textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Profile
+                            </button>
+                        </form>
+                    </div>
+
+                    <div id="preferences" class="tab-content">
+                        <div class="form-group">
+                            <label class="form-label">Preferred Budget (Monthly)</label>
+                            <select class="form-select" id="budget">
+                                <option value="">Select Budget Range</option>
+                                <option value="20000-40000">₦20,000 - ₦40,000</option>
+                                <option value="40000-60000">₦40,000 - ₦60,000</option>
+                                <option value="60000-80000">₦60,000 - ₦80,000</option>
+                                <option value="80000+">₦80,000+</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Preferred Location</label>
+                            <select class="form-select" id="location">
+                                <option value="">Select Location</option>
+                                <option value="camp">On Campus</option>
+                                <option value="gate">School Gate Area</option>
+                                <option value="asero">Asero</option>
+                                <option value="camp-road">Camp Road</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Lifestyle Preferences</label>
+                            <div class="checkbox-group">
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="non-smoker" checked>
+                                    <label for="non-smoker">Non-smoker</label>
+                                </div>
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="quiet">
+                                    <label for="quiet">Quiet Environment</label>
+                                </div>
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="clean" checked>
+                                    <label for="clean">Very Clean</label>
+                                </div>
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="study-focused">
+                                    <label for="study-focused">Study Focused</label>
+                                </div>
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="social">
+                                    <label for="social">Social/Outgoing</label>
+                                </div>
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="religious">
+                                    <label for="religious">Religious</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-primary" onclick="savePreferences()">
+                            <i class="fas fa-heart"></i> Save Preferences
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Roommates Page -->
+            <div id="roommates" class="page-section">
+                <div class="section-card">
+                    <h2 class="section-title">
+                        <i class="fas fa-users"></i>
+                        Roommate Finder
+                    </h2>
+
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-number">24</div>
+                            <div class="stat-label">Matches</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">8</div>
+                            <div class="stat-label">Messages</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">3</div>
+                            <div class="stat-label">Favorites</div>
+                        </div>
+                    </div>
+
+                    <div class="roommate-list" id="roommate-list">
+                        <div class="roommate-card" onclick="viewProfile('sarah')">
+                            <div class="roommate-header">
+                                <div class="roommate-avatar">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="roommate-info">
+                                    <h3>Sarah Johnson</h3>
+                                    <p>Agricultural Science, 200 Level</p>
+                                </div>
+                                <div class="match-percentage">92% Match</div>
+                            </div>
+                            <div class="roommate-tags">
+                                <span class="tag">Non-smoker</span>
+                                <span class="tag">Quiet</span>
+                                <span class="tag">Clean</span>
+                                <span class="tag">Study-focused</span>
+                            </div>
+                        </div>
+
+                        <div class="roommate-card" onclick="viewProfile('mike')">
+                            <div class="roommate-header">
+                                <div class="roommate-avatar">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="roommate-info">
+                                    <h3>Mike Adebayo</h3>
+                                    <p>Computer Science, 200 Level</p>
+                                </div>
+                                <div class="match-percentage">87% Match</div>
+                            </div>
+                            <div class="roommate-tags">
+                                <span class="tag">Tech-savvy</span>
+                                <span class="tag">Clean</span>
+                                <span class="tag">Social</span>
+                            </div>
+                        </div>
+
+                        <div class="roommate-card" onclick="viewProfile('grace')">
+                            <div class="roommate-header">
+                                <div class="roommate-avatar">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="roommate-info">
+                                    <h3>Grace Okafor</h3>
+                                    <p>Medicine, 300 Level</p>
+                                </div>
+                                <div class="match-percentage">84% Match</div>
+                            </div>
+                            <div class="roommate-tags">
+                                <span class="tag">Studious</span>
+                                <span class="tag">Organized</span>
+                                <span class="tag">Religious</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-secondary" onclick="loadMoreRoommates()">
+                        <i class="fas fa-plus"></i> Load More Matches
+                    </button>
+                </div>
+            </div>
+
+            <!-- Notifications Page -->
+            <div id="notifications" class="page-section">
+                <div class="section-card">
+                    <h2 class="section-title">
+                        <i class="fas fa-bell"></i>
+                        Notifications
+                    </h2>
+
+                    <div class="notification-list">
+                        <div class="roommate-card">
+                            <div class="roommate-header">
+                                <div class="roommate-avatar">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="roommate-info">
+                                    <h3>New Message from Sarah</h3>
+                                    <p>Hi! I'm interested in sharing accommodation...</p>
+                                </div>
+                                <div class="match-percentage">2m ago</div>
+                            </div>
+                        </div>
+
+                        <div class="roommate-card">
+                            <div class="roommate-header">
+                                <div class="roommate-avatar">
+                                    <i class="fas fa-heart"></i>
+                                </div>
+                                <div class="roommate-info">
+                                    <h3>New Match Found</h3>
+                                    <p>You have a 95% match with John Doe</p>
+                                </div>
+                                <div class="match-percentage">1h ago</div>
+                            </div>
+                        </div>
+
+                        <div class="roommate-card">
+                            <div class="roommate-header">
+                                <div class="roommate-avatar">
+                                    <i class="fas fa-home"></i>
+                                </div>
+                                <div class="roommate-info">
+                                    <h3>New Hostel Available</h3>
+                                    <p>Green Valley Hostel has new rooms available</p>
+                                </div>
+                                <div class="match-percentage">3h ago</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        <span id="notification-text">Profile saved successfully!</span>
+    </div>
+
+    <script>
+        // Current active page
+        let currentPage = 'profile';
+
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('nav-links');
+            navLinks.classList.toggle('show');
+        }
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(e) {
+            const navLinks = document.getElementById('nav-links');
+            const menuToggle = document.querySelector('.mobile-menu-toggle');
+            
+            if (!navLinks.contains(e.target) && !menuToggle.contains(e.target)) {
+                navLinks.classList.remove('show');
+            }
+        });
+
+        // Show specific page function
+        function showPage(pageName) {
+            console.log('Switching to page:', pageName); // Debug log
+            
+            // Hide all pages
+            const allPages = document.querySelectorAll('.page-section');
+            allPages.forEach(page => {
+                page.classList.remove('active');
+                page.style.display = 'none'; // Force hide
+            });
+            
+            // Show selected page
+            const targetPage = document.getElementById(pageName);
+            if (targetPage) {
+                targetPage.classList.add('active');
+                targetPage.style.display = 'block'; // Force show
+                currentPage = pageName;
+                
+                // Close mobile menu
+                document.getElementById('nav-links').classList.remove('show');
+                
+                // Show notification
+                const pageNames = {
+                    'find-hostels': 'Find Hostels',
+                    'profile': 'Profile',
+                    'roommates': 'Roommates',
+                    'notifications': 'Notifications'
+                };
+                showNotification(`Switched to ${pageNames[pageName] || pageName}`);
+            } else {
+                console.error('Page not found:', pageName);
+            }
+        }
+
+        // Tab switching functionality
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+
+        // Avatar upload handling
+        function handleAvatarUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const avatar = document.querySelector('.profile-avatar');
+                    avatar.innerHTML = `
+                        <img src="${e.target.result}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                        <div class="avatar-upload" onclick="document.getElementById('avatar').click()">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                    `;
+                };
+                reader.readAsDataURL(file);
+                showNotification('Profile picture updated successfully!');
+            }
+        }
+
+        // Profile form submission
+        document.getElementById('profile-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form data
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const department = document.getElementById('department').value;
+            const level = document.getElementById('level').value;
+            const bio = document.getElementById('bio').value;
+            
+            // Update profile header
+            document.getElementById('student-name').textContent = fullName;
+            
+            // Simulate API call
+            const btn = e.submitter;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<div class="loading"></div> Saving...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                showNotification('Profile updated successfully!');
+            }, 2000);
+        });
+
+        // Save preferences
+        function savePreferences() {
+            const budget = document.getElementById('budget').value;
+            const location = document.getElementById('location').value;
+            
+            // Get checked lifestyle preferences
+            const preferences = [];
+            document.querySelectorAll('.checkbox-item input[type="checkbox"]:checked').forEach(checkbox => {
+                preferences.push(checkbox.id);
+            });
+            
+            // Simulate API call
+            showNotification('Preferences saved! Finding better matches...');
+            
+            // Refresh roommate matches after preferences are saved
+            setTimeout(() => {
+                refreshRoommateMatches();
+            }, 1000);
+        }
+
+        // View roommate profile
+        function viewProfile(username) {
+            showNotification(`Opening ${username}'s profile...`);
+            console.log(`Viewing profile for: ${username}`);
+        }
+
+        // Load more roommates
+        function loadMoreRoommates() {
+            const roommateList = document.getElementById('roommate-list');
+            const btn = event.target;
+            
+            btn.innerHTML = '<div class="loading"></div> Loading...';
+            
+            setTimeout(() => {
+                // Add new roommate cards (simulated)
+                const newRoommates = [
+                    {
+                        name: 'David Ogu',
+                        department: 'Engineering',
+                        level: '200',
+                        match: '81%',
+                        tags: ['Organized', 'Friendly', 'Sports']
+                    },
+                    {
+                        name: 'Blessing Eko',
+                        department: 'Agriculture',
+                        level: '300',
+                        match: '79%',
+                        tags: ['Early riser', 'Clean', 'Cooking']
+                    }
+                ];
+                
+                newRoommates.forEach(roommate => {
+                    const roommateCard = document.createElement('div');
+                    roommateCard.className = 'roommate-card';
+                    roommateCard.onclick = () => viewProfile(roommate.name.toLowerCase().replace(' ', ''));
+                    roommateCard.innerHTML = `
+                        <div class="roommate-header">
+                            <div class="roommate-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="roommate-info">
+                                <h3>${roommate.name}</h3>
+                                <p>${roommate.department}, ${roommate.level} Level</p>
+                            </div>
+                            <div class="match-percentage">${roommate.match} Match</div>
+                        </div>
+                        <div class="roommate-tags">
+                            ${roommate.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        </div>
+                    `;
+                    roommateList.appendChild(roommateCard);
+                });
+                
+                btn.innerHTML = '<i class="fas fa-plus"></i> Load More Matches';
+            }, 2000);
+        }
+
+        // Search hostels function
+        function searchHostels() {
+            const location = document.getElementById('hostel-location').value;
+            const budget = document.getElementById('hostel-budget').value;
+            
+            showNotification('Searching for hostels...');
+            
+            // Simulate search results update
+            setTimeout(() => {
+                showNotification('Found 15 hostels matching your criteria!');
+            }, 1500);
+        }
+
+        // Refresh roommate matches
+        function refreshRoommateMatches() {
+            const roommateCards = document.querySelectorAll('.roommate-card');
+            roommateCards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.opacity = '0.5';
+                    setTimeout(() => {
+                        // Update match percentages (simulated improvement)
+                        const matchElement = card.querySelector('.match-percentage');
+                        if (matchElement && matchElement.textContent.includes('%')) {
+                            const currentMatch = parseInt(matchElement.textContent);
+                            const newMatch = Math.min(currentMatch + Math.floor(Math.random() * 5), 95);
+                            matchElement.textContent = `${newMatch}% Match`;
+                        }
+                        card.style.opacity = '1';
+                    }, 300);
+                }, index * 200);
+            });
+        }
+
+        // Notification system
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notification-text');
+            
+            notificationText.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Hestia Student Profile & Roommate Finder loaded successfully');
+            
+            // Make sure only profile page is visible initially
+            const allPages = document.querySelectorAll('.page-section');
+            allPages.forEach(page => {
+                page.classList.remove('active');
+                page.style.display = 'none';
+            });
+            
+            // Show profile page by default
+            const profilePage = document.getElementById('profile');
+            if (profilePage) {
+                profilePage.classList.add('active');
+                profilePage.style.display = 'block';
+            }
+            
+            showNotification('Welcome to Hestia! Your profile is ready.');
+        });
+    </script>
+</body>
+</html>
